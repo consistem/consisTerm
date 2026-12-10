@@ -24,6 +24,7 @@
 | --- | --- |
 | `consisterm-{version}-windows-x64.exe` | o executável para Windows; basta abrir. |
 | `consisterm-{version}-windows-x64.zip` | o mesmo executável com o README. |
+| `consisterm-{version}-windows-x64-setup.zip` | extraia o ZIP e abra o instalador para instalar no seu usuário, com atalho no menu Iniciar. |
 | `consisterm-{version}-linux-x86_64.AppImage` | Linux em um arquivo só: `chmod +x` e execute. |
 | `consisterm-{version}-linux-x86_64.tar.gz` | o mesmo programa para Linux, como árvore de pastas. |
 | `consisterm-{version}-macos-universal.dmg` | `consisTerm.app` para Apple silicon e Intel, macOS 11 ou mais novo. |

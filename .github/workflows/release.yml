@@ -210,6 +210,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: release-windows-x64
+      - name: Install NSIS
+        shell: pwsh
+        run: choco install nsis --version=3.12.0 --yes --no-progress
       - name: Build and package
         shell: pwsh
         run: ./packaging/windows/package.ps1

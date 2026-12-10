@@ -45,6 +45,7 @@ to have GitHub check a branch: nothing runs on a push or a pull request.
 | `consisterm-<ver>-macos-universal.dmg` | `consisTerm.app` (Apple silicon + Intel), macOS 11 or later. |
 | `consisterm-<ver>-windows-x64.exe` | the portable Windows executable. |
 | `consisterm-<ver>-windows-x64.zip` | the same executable with the READMEs (Portuguese and English). |
+| `consisterm-<ver>-windows-x64-setup.zip` | the per-user Windows installer. Extract the ZIP and run the setup executable. |
 | `SHA256SUMS.txt` | checksums of all of the above. |
 
 **Linux glibc floor.** The Linux build runs on Ubuntu 22.04, so it needs glibc 2.35 or newer
@@ -65,7 +66,8 @@ and `APPLE_TEAM_ID`, turns on real signing and notarization with no other change
 The updater (`src/features/update.rs`) picks the **first** release asset whose name contains a
 platform marker: `.exe` on Windows, `macos` on macOS, `linux` on Linux. So:
 
-- exactly one asset may contain `.exe` (the release job checks this);
+- exactly one asset may contain `.exe` (the release job checks this). The Windows
+  setup executable is inside its own ZIP so existing clients select the portable executable;
 - the AppImage must be the first asset containing `linux`. The release job uploads it before
   the others, and GitHub lists assets in upload order. Do not add or re-upload Linux assets by
   hand ahead of it.
@@ -75,7 +77,7 @@ platform marker: `.exe` on Windows, `macos` on macOS, `linux` on Linux. So:
 ```bash
 packaging/linux/package.sh            # on Linux; --formats tar to skip the AppImage
 packaging/macos/package.sh            # on macOS; --arch aarch64 for a quicker single-arch build
-pwsh packaging/windows/package.ps1    # on Windows
+pwsh packaging/windows/package.ps1    # on Windows, with NSIS installed
 ```
 
 Output goes to `dist/release/`. The Linux script downloads `appimagetool` unless it is on
