@@ -1,0 +1,11 @@
+name: consisterm
+arch: ${NFPM_ARCH}
+version: ${VERSION}
+maintainer: Consistem
+description: consisTerm terminal
+homepage: https://github.com/consistem/consisTerm
+license: MIT
+contents:
+  - src: ./usr
+    dst: /usr
+    type: tree

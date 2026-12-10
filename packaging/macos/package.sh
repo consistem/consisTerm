@@ -122,5 +122,35 @@ if [ "$NOTARIZE" = 1 ]; then
   xcrun stapler staple "$DMG"
 fi
 
+# Build a native installer using the signed app bundle and its existing icon.
+PKG="$DIST/$BIN_NAME-$VERSION-macos-$ARCH.pkg"
+COMPONENT="$WORK/component.pkg"
+PKG_ROOT="$WORK/pkg-root"
+mkdir -p "$PKG_ROOT"
+ditto "$APP" "$PKG_ROOT/$APP_NAME.app"
+pkgbuild --analyze --root "$PKG_ROOT" "$WORK/components.plist"
+/usr/libexec/PlistBuddy -c 'Set :0:BundleIsRelocatable false' "$WORK/components.plist"
+pkgbuild --root "$PKG_ROOT" --component-plist "$WORK/components.plist" --install-location /Applications \
+  --identifier "$APP_ID" --version "$SHORT_VERSION" "$COMPONENT"
+installer_signing=()
+if [ -n "${MACOS_INSTALLER_IDENTITY:-}" ]; then
+  installer_signing+=(--sign "$MACOS_INSTALLER_IDENTITY")
+  [ -n "${MACOS_KEYCHAIN:-}" ] && installer_signing+=(--keychain "$MACOS_KEYCHAIN")
+fi
+RESOURCES="$WORK/installer-resources"
+mkdir -p "$RESOURCES"
+sips -s format png -Z 138 "$ROOT/packaging/windows/wizard-sidebar.bmp" --out "$RESOURCES/brand.png" >/dev/null
+cp "$HERE/Welcome.rtf" "$RESOURCES/Welcome.rtf"
+sed -e "s/@APP_ID@/$APP_ID/g" -e "s/@VERSION@/$SHORT_VERSION/g" \
+  "$HERE/Installer.xml.in" >"$WORK/Installer.xml"
+productbuild ${installer_signing[@]+"${installer_signing[@]}"} --distribution "$WORK/Installer.xml" \
+  --package-path "$WORK" --resources "$RESOURCES" "$PKG"
+if [ -n "${MACOS_INSTALLER_IDENTITY:-}" ] && [ "$NOTARIZE" = 1 ]; then
+  notarize "$PKG"
+  xcrun stapler staple "$PKG"
+fi
+pkgutil --expand "$PKG" "$WORK/pkg-check"
+rm -rf "$WORK/pkg-check"
+
 echo "==> done"
-ls -lh "$DMG"
+ls -lh "$DMG" "$PKG"

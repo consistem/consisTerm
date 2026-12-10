@@ -15,7 +15,7 @@ set -euo pipefail
 HERE="$ROOT/packaging/linux"
 
 SKIP_BUILD=0
-FORMATS="appimage tar"
+FORMATS="appimage tar deb rpm"
 while [ $# -gt 0 ]; do
   case "$1" in
     --skip-build) SKIP_BUILD=1; shift ;;
@@ -62,6 +62,18 @@ if has tar; then
   cp -R "$STAGE/usr" "$WORK/tar/$BASENAME"
   tar -C "$WORK/tar" -czf "$DIST/$BASENAME.tar.gz" "$BASENAME"
   echo "wrote $DIST/$BASENAME.tar.gz"
+fi
+
+# ---- Native packages ---------------------------------------------------------------------------
+if has deb || has rpm; then
+  case "$ARCH" in x86_64) export NFPM_ARCH=amd64 ;; aarch64) export NFPM_ARCH=arm64 ;; esac
+  DIST_ABSOLUTE="$(cd "$DIST" && pwd)"
+  for format in deb rpm; do
+    if has "$format"; then
+      (cd "$STAGE" && nfpm package --config "$HERE/nfpm.yaml" --packager "$format" \
+        --target "$DIST_ABSOLUTE/$BASENAME.$format")
+    fi
+  done
 fi
 
 # ---- AppImage ----------------------------------------------------------------------------------
