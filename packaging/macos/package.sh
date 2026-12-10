@@ -143,7 +143,7 @@ sips -s format png -Z 138 "$ROOT/packaging/windows/wizard-sidebar.bmp" --out "$R
 cp "$HERE/Welcome.rtf" "$RESOURCES/Welcome.rtf"
 sed -e "s/@APP_ID@/$APP_ID/g" -e "s/@VERSION@/$SHORT_VERSION/g" \
   "$HERE/Installer.xml.in" >"$WORK/Installer.xml"
-productbuild "${installer_signing[@]}" --distribution "$WORK/Installer.xml" \
+productbuild ${installer_signing[@]+"${installer_signing[@]}"} --distribution "$WORK/Installer.xml" \
   --package-path "$WORK" --resources "$RESOURCES" "$PKG"
 if [ -n "${MACOS_INSTALLER_IDENTITY:-}" ] && [ "$NOTARIZE" = 1 ]; then
   notarize "$PKG"
