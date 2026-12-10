@@ -12,12 +12,39 @@ InstallDirRegKey HKCU "${UninstallKey}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID zlib
 
+!define MUI_ICON "${__FILEDIR__}\..\..\assets\icon.ico"
+!define MUI_UNICON "${__FILEDIR__}\..\..\assets\icon.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${__FILEDIR__}\wizard-sidebar.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "${__FILEDIR__}\wizard-header.bmp"
+
+!define MUI_WELCOMEPAGE_TITLE "$(WelcomeTitle)"
+!define MUI_WELCOMEPAGE_TEXT "$(WelcomeText)"
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW StyleWelcomePage
+!insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_TITLE "$(FinishTitle)"
+!define MUI_FINISHPAGE_TEXT "$(FinishText)"
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW StyleFinishPage
+!insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "PortugueseBR"
 !insertmacro MUI_LANGUAGE "English"
+
+Function StyleWelcomePage
+  SetCtlColors $mui.WelcomePage "" "0D152B"
+  SetCtlColors $mui.WelcomePage.Title "7CE4FF" "0D152B"
+  SetCtlColors $mui.WelcomePage.Text "E1E9FA" "0D152B"
+FunctionEnd
+
+Function StyleFinishPage
+  SetCtlColors $mui.FinishPage "" "0D152B"
+  SetCtlColors $mui.FinishPage.Title "C8B5FF" "0D152B"
+  SetCtlColors $mui.FinishPage.Text "E1E9FA" "0D152B"
+FunctionEnd
 
 Function .onInit
   ${IfNot} ${RunningX64}
@@ -26,6 +53,16 @@ Function .onInit
     Quit
   ${EndIf}
 FunctionEnd
+
+LangString WelcomeTitle ${LANG_PORTUGUESEBR} "Instalar consisTerm"
+LangString WelcomeTitle ${LANG_ENGLISH} "Install consisTerm"
+LangString FinishTitle ${LANG_PORTUGUESEBR} "consisTerm instalado"
+LangString FinishTitle ${LANG_ENGLISH} "consisTerm is installed"
+LangString FinishText ${LANG_PORTUGUESEBR} "Para começar, abra o menu Iniciar e procure por consisTerm."
+LangString FinishText ${LANG_ENGLISH} "To get started, open the Start menu and search for consisTerm."
+
+LangString WelcomeText ${LANG_PORTUGUESEBR} "O consisTerm será instalado para sua conta do Windows.$\r$\n$\r$\nNa próxima etapa, você pode escolher a pasta de destino. O instalador também cria um atalho no menu Iniciar."
+LangString WelcomeText ${LANG_ENGLISH} "consisTerm will be installed for your Windows account.$\r$\n$\r$\nOn the next page, you can choose the destination folder. Setup also adds a Start menu shortcut."
 
 LangString RequiresX64 ${LANG_PORTUGUESEBR} "O consisTerm requer Windows de 64 bits."
 LangString RequiresX64 ${LANG_ENGLISH} "consisTerm requires 64-bit Windows."

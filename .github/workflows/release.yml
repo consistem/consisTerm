@@ -127,14 +127,25 @@ jobs:
             pkg-config libgtk-3-dev libxkbcommon-dev libwayland-dev \
             libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
             libxkbcommon-x11-dev libssl-dev libsecret-1-dev libdbus-1-dev \
-            desktop-file-utils file
+            desktop-file-utils file rpm
+          tool_dir="$(mktemp -d)"
+          (
+            cd "$tool_dir"
+            archive=nfpm_2.49.1_Linux_x86_64.tar.gz
+            base=https://github.com/goreleaser/nfpm/releases/download/v2.49.1
+            curl -fsSLO "$base/$archive"
+            curl -fsSLO "$base/checksums.txt"
+            awk -v archive="$archive" '$2 == archive' checksums.txt | sha256sum --check
+            tar -xzf "$archive" nfpm
+          )
+          echo "$tool_dir" >> "$GITHUB_PATH"
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.99.1
       - uses: Swatinem/rust-cache@v2
         with:
           key: release-linux-x86_64
-      - name: Build and package (AppImage, tar.gz)
+      - name: Build and package (AppImage, tar.gz, deb, rpm)
         run: packaging/linux/package.sh
       - name: Check the packages
         run: |
@@ -143,6 +154,10 @@ jobs:
           # The glibc floor actually linked against; it must not exceed the build host's 2.35.
           objdump -T target/release/consisterm | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
           tar -tzf dist/release/*.tar.gz
+          dpkg-deb --info dist/release/*.deb
+          dpkg-deb --contents dist/release/*.deb
+          rpm -qip dist/release/*.rpm
+          rpm -qlp dist/release/*.rpm
           for appimage in dist/release/*.AppImage; do
             (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/$appimage" --appimage-extract >/dev/null)
             test -x "$RUNNER_TEMP/squashfs-root/usr/bin/consisterm"
@@ -184,6 +199,7 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          MACOS_INSTALLER_IDENTITY: ${{ secrets.APPLE_INSTALLER_IDENTITY }}
         run: packaging/macos/package.sh --arch universal
       - uses: actions/upload-artifact@v7
         with:
@@ -273,11 +289,10 @@ jobs:
           # GitHub's generated list of changes follows them.
           notes="$RUNNER_TEMP/notes.md"
           sed "s/{version}/$VERSION/g" "$GITHUB_WORKSPACE/repo/packaging/release-notes.md" >"$notes"
-          # The in-app updater on Linux takes the asset whose name contains ".AppImage"; it goes
-          # up first and on its own all the same, so a hand-edited release still lists it first.
-          first=(*.AppImage)
+          # Upload the AppImage and DMG before the native installers for existing updaters.
+          first=(*.AppImage *.dmg)
           rest=()
-          for f in *; do case "$f" in *.AppImage) ;; *) rest+=("$f") ;; esac; done
+          for f in *; do case "$f" in *.AppImage|*.dmg) ;; *) rest+=("$f") ;; esac; done
           if draft="$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)"; then
             if [ "$draft" != "true" ]; then
               echo "::error::release $tag is already published; bump the version in Cargo.toml and tag again"

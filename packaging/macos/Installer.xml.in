@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>consisTerm</title>
+  <background file="brand.png" mime-type="image/png" alignment="bottomleft" scaling="none"/>
+  <welcome file="Welcome.rtf" mime-type="text/rtf"/>
+  <options customize="never" require-scripts="false"/>
+  <allowed-os-versions><os-version min="11.0"/></allowed-os-versions>
+  <choices-outline><line choice="app"/></choices-outline>
+  <choice id="app" title="consisTerm"><pkg-ref id="@APP_ID@"/></choice>
+  <pkg-ref id="@APP_ID@" version="@VERSION@">component.pkg</pkg-ref>
+</installer-gui-script>

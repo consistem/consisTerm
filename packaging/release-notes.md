@@ -27,7 +27,10 @@
 | `consisterm-{version}-windows-x64-setup.zip` | extraia o ZIP e abra o instalador para instalar no seu usuário, com atalho no menu Iniciar. |
 | `consisterm-{version}-linux-x86_64.AppImage` | Linux em um arquivo só: `chmod +x` e execute. |
 | `consisterm-{version}-linux-x86_64.tar.gz` | o mesmo programa para Linux, como árvore de pastas. |
+| `consisterm-{version}-linux-x86_64.deb` | instalador para Ubuntu e Debian. |
+| `consisterm-{version}-linux-x86_64.rpm` | instalador para Fedora e RHEL. |
 | `consisterm-{version}-macos-universal.dmg` | `consisTerm.app` para Apple silicon e Intel, macOS 11 ou mais novo. |
+| `consisterm-{version}-macos-universal.pkg` | instalador para macOS. |
 | `SHA256SUMS.txt` | os checksums de todos os arquivos acima. |
 
 Quem já tem o consisTerm instalado recebe a atualização pelo próprio programa.

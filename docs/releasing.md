@@ -42,7 +42,9 @@ to have GitHub check a branch: nothing runs on a push or a pull request.
 | --- | --- |
 | `consisterm-<ver>-linux-x86_64.AppImage` | single-file Linux app; `chmod +x` and run. Needs no FUSE (static runtime). |
 | `consisterm-<ver>-linux-x86_64.tar.gz` | the same binary as a plain tree: `bin/consisterm`, `share/applications`, `share/icons`. |
+| `consisterm-<ver>-linux-x86_64.deb` / `.rpm` | native packages for Debian/Ubuntu and Fedora/RHEL. |
 | `consisterm-<ver>-macos-universal.dmg` | `consisTerm.app` (Apple silicon + Intel), macOS 11 or later. |
+| `consisterm-<ver>-macos-universal.pkg` | native macOS installer. |
 | `consisterm-<ver>-windows-x64.exe` | the portable Windows executable. |
 | `consisterm-<ver>-windows-x64.zip` | the same executable with the READMEs (Portuguese and English). |
 | `consisterm-<ver>-windows-x64-setup.zip` | the per-user Windows installer. Extract the ZIP and run the setup executable. |
@@ -62,6 +64,10 @@ and `APPLE_TEAM_ID`, turns on real signing and notarization with no other change
 **Windows** builds with the MSVC toolchain in CI; the icon is embedded by `build.rs`.
 
 ## The in-app updater and asset names
+
+The Linux native packages use nFPM. Set `APPLE_INSTALLER_IDENTITY` to the Developer ID
+Installer identity available in the macOS signing keychain to sign the `.pkg`. The
+installer reuses the Windows artwork. Linux package managers display their native interface.
 
 The updater (`src/features/update.rs`) picks the **first** release asset whose name contains a
 platform marker: `.exe` on Windows, `macos` on macOS, `linux` on Linux. So:
